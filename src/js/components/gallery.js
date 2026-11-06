@@ -63,7 +63,7 @@ export function gallerySection(startSlug) {
             const wa = waLink(buy && v ? productMessage(p, v, 1) : enquiryMessage(p));
             return `
           <article class="gal__info ${i === start ? 'is-on' : ''}" data-info="${i}" aria-hidden="${i !== start}" ${i !== start ? 'inert' : ''}>
-            <p class="gal__no">Nº ${pad(i + 1)} <span>/ ${pad(products.length)}</span></p>
+            <p class="gal__no">Nº ${pad(i + 1)} <span>/ ${pad(products.length)}</span>${p.category ? `<em class="gal__for">${esc(p.category.name)}</em>` : ''}</p>
             <h3 class="gal__name">${esc(p.name)}</h3>
             ${p.story?.tagline ? `<p class="gal__tag">${esc(p.story.tagline)}</p>` : ''}
             ${priceBlock(p, { variant: v })}

@@ -17,7 +17,30 @@ import { esc } from '../utils.js';
 import { onPageCleanup } from '../motion.js';
 
 const TURN = ['04', '01', '02', '03'];
-const CAP_SPLIT = 0.285; // the cap ends ~28.5% down the cut-out
+const CAP_SPLIT = 0.272; // the wooden cap ends ~27% down the front cut-out
+
+/* the atomizer under the cap: a crimped metal collar, the pump and the
+   actuator with its nozzle, drawn to the bottle's proportions. The bottle
+   photograph itself is never redrawn. */
+const ATOMIZER = `<svg class="spray2__atomizer" data-atomizer viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="spm-metal" x1="0" x2="1">
+      <stop offset="0" stop-color="#5a4a36"/><stop offset=".18" stop-color="#c9b28a"/><stop offset=".42" stop-color="#f2e4c4"/>
+      <stop offset=".62" stop-color="#a8916b"/><stop offset=".86" stop-color="#6b5940"/><stop offset="1" stop-color="#3e3122"/>
+    </linearGradient>
+    <linearGradient id="spm-act" x1="0" x2="1">
+      <stop offset="0" stop-color="#0c0a09"/><stop offset=".35" stop-color="#3a3430"/><stop offset=".55" stop-color="#1b1714"/><stop offset="1" stop-color="#050404"/>
+    </linearGradient>
+  </defs>
+  <g data-actuator>
+    <rect x="34" y="6" width="52" height="40" rx="7" fill="url(#spm-act)"/>
+    <rect x="34" y="6" width="52" height="5" rx="2.5" fill="#4a423b" opacity=".7"/>
+    <circle cx="86.5" cy="22" r="2.6" fill="#000"/>
+  </g>
+  <rect x="55" y="44" width="10" height="16" fill="url(#spm-metal)"/>
+  <path d="M14 60 h92 l-3 26 q-1 6 -7 6 h-72 q-6 0 -7 -6 z" fill="url(#spm-metal)"/>
+  <g stroke="#3e3122" stroke-opacity=".35" stroke-width="1"><path d="M18 68 h84"/><path d="M19 76 h82"/></g>
+</svg>`;
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -39,6 +62,9 @@ export function memorySpraySection(p, scene, { line = 'Some memories never leave
         <div class="spray2__frames">
           ${TURN.map((v, i) => `<img class="spray2__frame ${v === '01' ? 'is-on' : ''}" data-frame="${i}" src="${cut(v, 600)}" srcset="${cut(v, 600)} 600w, ${cut(v)} 1200w" sizes="40vh" alt="" loading="lazy" decoding="async"/>`).join('')}
         </div>
+        ${ATOMIZER}
+        <div class="spray2__capwrap" data-cap><img src="${cut('01', 600)}" srcset="${cut('01', 600)} 600w, ${cut('01')} 1200w" sizes="40vh" alt="" loading="lazy" decoding="async"/></div>
+        <i class="spray2__mist" data-mist2></i>
         <div class="spray2__glass" style="-webkit-mask-image:url(${cut('01', 600)});mask-image:url(${cut('01', 600)})"><i class="spray2__sheen" data-sheen></i></div>
       </div>
       <i class="spray2__bloom" data-bloom aria-hidden="true"></i>
@@ -72,6 +98,10 @@ export function mountMemorySpray(root, { reduced = false, mobile = false } = {})
   const lineEl = $('[data-line]');
   const cta = $('[data-cta]');
   const bloom = $('[data-bloom]');
+  const cap = $('[data-cap]');
+  const atom = $('[data-atomizer]');
+  const actuator = sec.querySelector('[data-actuator]');
+  const mist = $('[data-mist2]');
 
   let lastFrame = -1;
   let raf = 0;
@@ -90,8 +120,22 @@ export function mountMemorySpray(root, { reduced = false, mobile = false } = {})
       frames.forEach((f, i) => f.classList.toggle('is-on', i === frameIdx));
       lastFrame = frameIdx;
     }
-    /* B: light gathers (.34 → .6) */
-    const glow = ease(seg(p, 0.34, 0.6));
+    /* B: the cap comes off (.29 → .4), one press (.42 → .47), a fine mist
+       leaves the nozzle (.43 → .66) while warm light gathers (.44 → .62);
+       the cap goes back on as the film settles (.84 → .94) */
+    const capOff = ease(seg(p, 0.29, 0.4)) * (1 - ease(seg(p, 0.84, 0.94)));
+    const press = Math.sin(Math.PI * seg(p, 0.42, 0.47));
+    const spray = seg(p, 0.43, 0.66);
+    const glow = ease(seg(p, 0.44, 0.62));
+    const uncapped = capOff > 0.001;
+    bottle.classList.toggle('is-uncapped', uncapped);
+    /* lifted straight up and out of frame, as a hand would */
+    cap.style.opacity = uncapped ? String(1 - seg(capOff, 0.55, 1)) : '0';
+    cap.style.transform = `translate(${capOff * 6}%, ${-capOff * 46}%) rotate(${capOff * 5}deg)`;
+    atom.style.opacity = String(Math.min(1, capOff * 3));
+    actuator.style.transform = `translateY(${press * 5}px)`;
+    mist.style.opacity = String(Math.sin(Math.PI * spray) * 0.9 * (1 - ease(seg(p, 0.6, 0.72))));
+    mist.style.transform = `scale(${0.25 + spray * 1.25}, ${0.4 + spray * 0.9})`;
     /* C: memory opens (.5 → .72), holds, D: settles (.8 → .92) */
     const open = ease(seg(p, 0.5, 0.72));
     const close = ease(seg(p, 0.8, 0.92));

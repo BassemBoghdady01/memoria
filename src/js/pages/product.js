@@ -148,6 +148,7 @@ export default {
               ${p.family ? `<span class="pdp__fam">${esc(p.family)}</span>` : ''}
             </div>
             ${p.story?.tagline ? `<p class="pdp__tagline">${esc(p.story.tagline)}</p>` : ''}
+            ${p.story?.inspiration ? `<p class="pdp__inspired"><span>Inspired by</span> ${esc(p.story.inspiration)}</p>` : ''}
             ${p.shortDescription || p.description ? `<p class="pdp__short">${esc(p.description || p.shortDescription)}</p>` : ''}
             ${notesBlock(p)}
             ${buyBox(p)}

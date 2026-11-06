@@ -26,7 +26,7 @@ function makePage(fixed) {
             <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">${esc(cat ? cat.name : 'Collection')}</span>
           </nav>
           <h1 data-reveal>${esc(cat ? cat.name : 'The Collection')}</h1>
-          <p class="serif-lede" data-reveal>${products.length} scents, one bottle, each holding a different memory.</p>
+          <p class="serif-lede" data-reveal>${cat ? `${list.length} of our ${products.length} scents, each holding a different memory.` : `${products.length} scents, one bottle, each holding a different memory.`}</p>
         </div>
         <div class="shop__bar">
           ${
