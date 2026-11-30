@@ -184,12 +184,13 @@ async function integrateBottle(sceneBuf, slug, { cx, baseY, height }) {
       if (X < 0 || Y < 0 || X >= W || Y >= scene.h) continue;
       let r = px[k * 4], g = px[k * 4 + 1], b = px[k * 4 + 2];
       /* colour match: the studio white light becomes warm room light */
-      r = r * 0.93; g = g * 0.82; b = b * 0.7;
+      /* keep the glass its own colour: only a whisper of warm room light */
+      r = r * 0.97; g = g * 0.95; b = b * 0.91;
       /* light from the window passing through the liquid (glass body only) */
       if (y > capEnd) {
         const t = smooth(clamp((y - capEnd) / (bh - capEnd)));
         const glow = 0.14 * (1 - Math.abs(t - 0.45) * 1.6);
-        r += 120 * glow; g += 62 * glow; b += 18 * glow;
+        r += 46 * glow; g += 40 * glow; b += 32 * glow;
       }
       /* rim light from behind */
       const rim = (1 - eroded[k] / 255) * (x < bw * 0.5 ? 0.5 : 0.3);
